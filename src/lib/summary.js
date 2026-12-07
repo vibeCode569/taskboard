@@ -15,11 +15,12 @@ export async function getSummary(board) {
     })
     if (!res.ok) throw new Error('api ' + res.status)
     const data = await res.json()
-    if (data.summary) return { text: data.summary, source: 'ai' }
-    throw new Error('empty')
+    if (data.summary) return { text: data.summary, source: 'ai', provider: data.provider }
+    // graceful fallback — the function tells us why (no-key / api-error / empty)
+    return { text: localSummary(board), source: 'local', reason: data.reason || 'api-error' }
   } catch (_) {
-    // graceful fallback — no key / offline / error
-    return { text: localSummary(board), source: 'local' }
+    // graceful fallback — endpoint not running / offline
+    return { text: localSummary(board), source: 'local', reason: 'unreachable' }
   }
 }
 

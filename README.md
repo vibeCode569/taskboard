@@ -33,9 +33,19 @@ npm run dev
 
 Open the URL Vite prints (usually http://localhost:5173).
 
-> Note: in plain `npm run dev` the `/api/summary` function is **not** running,
-> so the AI panel uses its **local fallback**. That's expected. To test the real
-> function locally, use `vercel dev` (see below).
+`npm run dev` also serves the `/api/summary` function. For real AI summaries,
+add your Gemini key (from https://aistudio.google.com/apikey) to `.env` and
+restart the dev server:
+
+```
+GEMINI_API_KEY=your-key-here
+# optional — defaults to gemini-3.5-flash-lite
+# GEMINI_MODEL=gemini-4-hydrogen
+```
+
+Without a key, the AI panel uses its **local fallback**. If the call fails, the
+reason appears in the panel and the error is printed in the dev-server terminal.
+(`ANTHROPIC_API_KEY` still works as an alternative; Gemini is used when both are set.)
 
 ---
 
@@ -48,8 +58,9 @@ Open the URL Vite prints (usually http://localhost:5173).
    output `dist` — Vercel fills these in automatically.
 4. **Add the AI key** (optional but needed for real AI):
    **Project → Settings → Environment Variables →**
-   - Name: `ANTHROPIC_API_KEY`
-   - Value: your key from console.anthropic.com
+   - Name: `GEMINI_API_KEY`
+   - Value: your key from aistudio.google.com/apikey
+   - (optional) `GEMINI_MODEL` to pick a different Gemini model
 5. **Deploy.** The `/api/summary.js` file automatically becomes a serverless
    function at `https://your-app.vercel.app/api/summary`.
 
@@ -57,20 +68,17 @@ Open the URL Vite prints (usually http://localhost:5173).
 ```bash
 npm i -g vercel
 vercel            # first run links/creates the project
-vercel env add ANTHROPIC_API_KEY   # paste your key when prompted
+vercel env add GEMINI_API_KEY      # paste your key when prompted
 vercel --prod     # production deploy
 ```
 
-### Test the real AI locally
+### Test with the Vercel runtime locally (optional)
+`npm run dev` is enough for most work. To run under Vercel's own runtime:
 ```bash
 npm i -g vercel
 vercel dev        # runs the frontend AND the /api function together
 ```
-Add your key to a local `.env` file first:
-```
-ANTHROPIC_API_KEY=sk-ant-...
-```
-(`.env` is gitignored — it never gets committed.)
+Both read `GEMINI_API_KEY` from `.env` (`.env` is gitignored, so it is never committed).
 
 ---
 
@@ -79,8 +87,8 @@ ANTHROPIC_API_KEY=sk-ant-...
 The browser never sees the API key. The flow is:
 
 ```
-React app  ──POST board JSON──►  /api/summary (Vercel function)  ──►  Anthropic API
-                                   ▲ holds ANTHROPIC_API_KEY
+React app  ──POST board JSON──►  /api/summary (Vercel function)  ──►  Gemini API
+                                   ▲ holds GEMINI_API_KEY
          ◄──── { summary } ────────┘   (env var, server-side only)
 ```
 
@@ -94,7 +102,7 @@ and the client renders its own local heuristic summary instead.
 ```
 taskboard-react/
 ├── api/
-│   └── summary.js            # Vercel serverless function (secure AI call)
+│   └── summary.js            # serverless function (secure Gemini call)
 ├── src/
 │   ├── components/
 │   │   ├── Card.jsx
