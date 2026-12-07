@@ -67,4 +67,44 @@ header { display:flex; align-items:center; gap:1rem; padding:.85rem 1.25rem; bac
 .summary-source.ai { background:rgba(91,140,255,.15); color:#9db8ff; }
 .summary-source.local { background:rgba(245,185,69,.15); color:#f7cf84; }
 
-@media (max-width:600px){ .board{ padding:.75rem; } .list,.add-list{ width:82vw; } }
+/* roles */
+.role-switch { display:flex; align-items:center; gap:.25rem; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:.2rem; }
+.role-switch-label { font-size:.72rem; color:var(--muted); padding:0 .4rem 0 .5rem; }
+.role-pill { background:none; border:0; color:var(--muted); font-size:.8rem; font-weight:600; padding:.3rem .7rem; border-radius:999px; transition:.15s; }
+.role-pill:hover { color:var(--text); }
+.role-pill.active { background:var(--accent); color:#fff; }
+.view-only { font-size:.75rem; font-weight:600; color:#f7cf84; background:rgba(245,185,69,.15); border:1px solid rgba(245,185,69,.3); padding:.2rem .6rem; border-radius:999px; white-space:nowrap; }
+.members-btn { display:flex; align-items:center; gap:.4rem; background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:.5rem .9rem; border-radius:999px; font-size:.85rem; font-weight:600; }
+.members-btn:hover { border-color:var(--accent); }
+.icon-btn { background:none; border:0; color:var(--muted); font-size:.95rem; padding:.3rem .4rem; border-radius:6px; }
+.icon-btn.danger:hover { background:var(--surface-2); color:var(--red); }
+.board-title.readonly, .list-title.readonly { cursor:default; }
+.board-title.readonly:hover, .list-title.readonly:hover { background:none; }
+.card.readonly { cursor:default; }
+.board-empty { color:var(--muted); font-size:.9rem; padding:.5rem; }
+
+/* members modal */
+.modal { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(440px,92vw); max-height:80vh; display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:0 20px 60px rgba(0,0,0,.5); z-index:70; }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:1rem 1.25rem; border-bottom:1px solid var(--border); }
+.modal-head h3 { font-size:1.05rem; }
+.member-list { list-style:none; padding:.5rem 1.25rem; overflow-y:auto; }
+.member-row { display:flex; align-items:center; gap:.6rem; padding:.5rem 0; border-bottom:1px solid var(--border); }
+.member-row:last-child { border-bottom:0; }
+.member-avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:grid; place-items:center; font-size:.8rem; font-weight:700; flex-shrink:0; }
+.member-name { flex:1; font-size:.92rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.member-empty { color:var(--muted); font-size:.9rem; padding:.5rem 0; }
+.member-role, .member-add select, .member-add input { font-family:inherit; font-size:.85rem; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:.35rem .5rem; }
+.member-remove { background:none; border:0; color:var(--muted); padding:.2rem .35rem; border-radius:6px; }
+.member-remove:hover { color:var(--red); background:var(--surface-2); }
+.member-add { display:flex; gap:.5rem; padding:1rem 1.25rem; border-top:1px solid var(--border); }
+.member-add input { flex:1; min-width:0; }
+.member-add input:focus, .member-role:focus, .member-add select:focus { outline:none; border-color:var(--accent); }
+.member-add button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.35rem .9rem; font-weight:600; font-size:.85rem; }
+.member-add button:disabled { opacity:.5; cursor:not-allowed; }
+
+/* toast */
+.toast { position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%); background:var(--surface-2); color:var(--text); border:1px solid var(--red); border-left-width:4px; padding:.7rem 1.1rem; border-radius:var(--radius-sm); font-size:.88rem; box-shadow:0 10px 30px rgba(0,0,0,.4); z-index:90; animation:toast-in .2s ease-out; }
+@keyframes toast-in { from { opacity:0; transform:translate(-50%,8px); } to { opacity:1; transform:translate(-50%,0); } }
+
+@media (max-width:900px){ header{ flex-wrap:wrap; } }
+@media (max-width:600px){ .board{ padding:.75rem; } .list,.add-list{ width:82vw; } .role-switch-label{ display:none; } }

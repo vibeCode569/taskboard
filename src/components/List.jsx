@@ -2,12 +2,20 @@ import { useState, useRef, useEffect } from 'react'
 import Card from './Card.jsx'
 
 /* A list column: editable title, its cards, add-card, delete-list. */
-export default function List({ list, dnd, actions }) {
+export default function List({ list, dnd, actions, role, can }) {
   const [editingTitle, setEditingTitle] = useState(false)
   const [title, setTitle] = useState(list.title)
   const titleRef = useRef(null)
+  const canEditList = can(role, 'editList')
+  const canEditCards = can(role, 'editCard')
 
   useEffect(() => { if (editingTitle) titleRef.current?.focus() }, [editingTitle])
+
+  function startEditTitle() {
+    if (!canEditList) return
+    setTitle(list.title)
+    setEditingTitle(true)
+  }
 
   function commitTitle() {
     const v = title.trim() || 'Untitled'
@@ -23,7 +31,7 @@ export default function List({ list, dnd, actions }) {
       onDrop={(e) => dnd.onDrop(e, list.id)}
     >
       <div className="list-head">
-        {editingTitle ? (
+        {editingTitle && canEditList ? (
           <input
             ref={titleRef}
             className="list-title-input"
@@ -33,12 +41,14 @@ export default function List({ list, dnd, actions }) {
             onKeyDown={(e) => { if (e.key === 'Enter') commitTitle() }}
           />
         ) : (
-          <span className="list-title" onDoubleClick={() => setEditingTitle(true)}>
+          <span className={'list-title' + (canEditList ? '' : ' readonly')} onDoubleClick={startEditTitle}>
             {list.title}
           </span>
         )}
         <span className="count">{list.cards.length}</span>
-        <button className="list-del" title="Delete list" onClick={() => actions.deleteList(list.id)}>✕</button>
+        {canEditList && (
+          <button className="list-del" title="Delete list" onClick={() => actions.deleteList(list.id)}>✕</button>
+        )}
       </div>
 
       <div className="cards">
@@ -48,13 +58,17 @@ export default function List({ list, dnd, actions }) {
             card={c}
             listId={list.id}
             dnd={dnd}
+            role={role}
+            can={can}
             onEdit={(text) => actions.editCard(list.id, c.id, text)}
             onDelete={() => actions.deleteCard(list.id, c.id)}
           />
         ))}
       </div>
 
-      <button className="add-card" onClick={() => actions.addCard(list.id)}>+ Add a card</button>
+      {canEditCards && (
+        <button className="add-card" onClick={() => actions.addCard(list.id)}>+ Add a card</button>
+      )}
     </div>
   )
 }

@@ -17,6 +17,10 @@ that calls the AI securely (your API key never touches the browser).
   (what's in progress, what's piling up, what to focus on)
 - **Graceful fallback** — if no AI key is set, a smart local summary is shown,
   so the app always works
+- **Roles (owner / member / viewer)** — switch live with the "Acting as" pills in
+  the header. Owners can also delete the board and manage members; viewers are
+  read-only but can still run the AI summary. This is client-side only (for UX);
+  real enforcement would need the API to check roles too.
 
 ---
 
@@ -95,9 +99,11 @@ taskboard-react/
 │   ├── components/
 │   │   ├── Card.jsx
 │   │   ├── List.jsx
+│   │   ├── MembersModal.jsx  # owner-only member management
 │   │   └── SummaryPanel.jsx
 │   ├── lib/
-│   │   ├── storage.js        # localStorage + seed data
+│   │   ├── permissions.js    # can(role, action) — RBAC table
+│   │   ├── storage.js        # localStorage + seed data + active role
 │   │   └── summary.js        # AI client + local fallback
 │   ├── App.jsx               # state, actions, drag-and-drop
 │   ├── main.jsx
